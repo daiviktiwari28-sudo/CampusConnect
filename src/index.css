@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #f5f7fb;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: rgba(79, 70, 229, 0.16);
+    color: #1e1b4b;
+  }
+}
+
+/* Subtle ambient canvas atmosphere (Indigo & Slate) */
+.cc-canvas {
+  background-color: #f5f7fb;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -12%, rgba(79, 70, 229, 0.075), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 100% 0%, rgba(148, 163, 184, 0.09), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Layered elevation surfaces */
+.cc-surface {
+  background-color: #ffffff;
+  border-color: rgba(226, 232, 240, 0.85);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px -2px rgba(15, 23, 42, 0.04);
+}
+
+.cc-surface-elevated {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-color: rgba(226, 232, 240, 0.85);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -8px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.cc-card-interactive {
+  background-color: #ffffff;
+  border-color: rgba(226, 232, 240, 0.85);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cc-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(165, 180, 252, 0.7);
+  box-shadow:
+    0 12px 28px -8px rgba(30, 41, 59, 0.11),
+    0 4px 10px -2px rgba(79, 70, 229, 0.06);
+}
+
+/* Frosted modal backdrop & dialog surface */
+.cc-modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.44);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: cc-fade-in 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cc-modal-panel {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.07),
+    0 24px 60px -12px rgba(15, 23, 42, 0.24),
+    0 8px 20px -6px rgba(15, 23, 42, 0.1);
+  animation: cc-modal-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Snappy compositor-only animations (150-220ms) */
+@keyframes cc-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cc-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cc-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cc-banner-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cc-drawer-enter {
+  from {
+    opacity: 0.65;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cc-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.cc-view-enter {
+  animation: cc-view-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cc-banner-enter {
+  animation: cc-banner-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cc-drawer-enter {
+  animation: cc-drawer-enter 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cc-shimmer {
+  background: linear-gradient(
+    90deg,
+    #eef2f7 25%,
+    #f8fafc 50%,
+    #eef2f7 75%
+  );
+  background-size: 200% 100%;
+  animation: cc-shimmer 1.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .cc-card-interactive:hover {
+    transform: none;
+  }
+}

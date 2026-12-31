@@ -1,0 +1,919 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private JDCOEM student profile storing name, branch, semester, and confirmed phone number.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Student full name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "branch": {
+          "type": "string",
+          "description": "Academic branch or department (e.g., CSE, IT, ETC, ME).",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "semester": {
+          "type": "string",
+          "description": "Current semester number (e.g., Sem 1 to Sem 8).",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number entered by the student to confirm item lending and borrowing.",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "branch", "semester", "phoneNumber", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Campus-visible student profile containing non-sensitive details (name, branch, semester) without phone numbers or emails.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Student full name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "branch": {
+          "type": "string",
+          "description": "Academic branch or department.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "semester": {
+          "type": "string",
+          "description": "Current semester number.",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Campus visibility scope used for scoped public profile queries.",
+          "enum": ["campus"],
+          "minLength": 6,
+          "maxLength": 6
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the public profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "branch", "semester", "visibility", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized CampusConnect administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        }
+      },
+      "required": ["uid"]
+    },
+    "CampusItem": {
+      "title": "CampusItem",
+      "description": "An item shared by a student for other signed-in students across devices.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Name of the shared item.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "description": "Short note or pickup details for the shared item.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Compressed JPEG data URL photo of the shared item.",
+          "minLength": 20,
+          "maxLength": 250000
+        },
+        "category": {
+          "type": "string",
+          "description": "Category label shown on the item card.",
+          "enum": [
+            "Shared Item",
+            "Permanent Sale",
+            "Chargers & Cables",
+            "Calculators & Lab",
+            "Lab Equipment",
+            "Weather Gear",
+            "Tech Accessories"
+          ],
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "listingType": {
+          "type": "string",
+          "description": "Whether the item is listed for temporary lending/borrowing or permanent selling.",
+          "enum": ["lend", "sell"],
+          "minLength": 4,
+          "maxLength": 4
+        },
+        "price": {
+          "type": "number",
+          "description": "Selling price in INR (0 for lending/borrowing items, > 0 for permanent sale items)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Availability status label.",
+          "enum": ["Available", "Sold"],
+          "minLength": 3,
+          "maxLength": 20
+        },
+        "soldToId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student who purchased a permanent sale item, or null.",
+          "maxLength": 128
+        },
+        "soldToName": {
+          "type": "string",
+          "description": "Display name of the student who purchased a permanent sale item, or null.",
+          "maxLength": 80
+        },
+        "paymentId": {
+          "type": "string",
+          "description": "Verified payment record ID associated with the purchase, or null.",
+          "maxLength": 128
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Campus visibility scope used for scoped list queries.",
+          "enum": ["campus"],
+          "minLength": 6,
+          "maxLength": 6
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student who added the item.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the student who added the item.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authorPhone": {
+          "type": "string",
+          "description": "Confirmed pickup phone number of the student sharing the item.",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the item was added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the item was last updated."
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "photoUrl",
+        "category",
+        "listingType",
+        "price",
+        "status",
+        "soldToId",
+        "soldToName",
+        "paymentId",
+        "visibility",
+        "authorId",
+        "authorName",
+        "authorPhone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CampusRequest": {
+      "title": "CampusRequest",
+      "description": "Private lending/borrowing request sent directly to the student who listed the item, visible only to the involved borrower, lender, and admins.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "Optional pickup note or message sent privately from borrower to lender.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Linked lending campusItem ID.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "itemTitle": {
+          "type": "string",
+          "description": "Linked lending item name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "itemPhotoUrl": {
+          "type": "string",
+          "description": "Optional linked lending item photo URL, or null.",
+          "maxLength": 250000
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the borrow request.",
+          "enum": ["Pending", "Accepted", "Fulfilled", "Cancelled"],
+          "minLength": 7,
+          "maxLength": 20
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Strictly private visibility restricting access to borrower, lender, and admins.",
+          "enum": ["private"],
+          "minLength": 7,
+          "maxLength": 7
+        },
+        "requesterId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the borrowing student.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "requesterName": {
+          "type": "string",
+          "description": "Display name of the borrowing student.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "requesterPhone": {
+          "type": "string",
+          "description": "Private phone number of the borrowing student visible only to borrower, lender, and admin.",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "borrowerRatingAverage": {
+          "type": "number",
+          "description": "Borrower profile average star rating (0 to 5) at the time of request."
+        },
+        "borrowerRatingCount": {
+          "type": "integer",
+          "description": "Number of exchange ratings on the borrower profile at the time of request."
+        },
+        "acceptedById": {
+          "type": "string",
+          "description": "Firebase Auth UID of the item lister (lender) who receives and responds to the request.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "acceptedByName": {
+          "type": "string",
+          "description": "Display name of the item lister (lender).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "acceptedByPhone": {
+          "type": "string",
+          "description": "Private phone number of the item lister (lender).",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "borrowerFulfilled": {
+          "type": "boolean",
+          "description": "True once the borrower confirms their lending/return completion action."
+        },
+        "borrowerFulfilledAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the borrower confirmed completion, or null."
+        },
+        "lenderFulfilled": {
+          "type": "boolean",
+          "description": "True once the lender confirms their lending/return completion action."
+        },
+        "lenderFulfilledAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the lender confirmed completion, or null."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when both confirmations fulfilled the borrow request, or null."
+        },
+        "cancelledAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when either party cancelled the pending request, or null."
+        },
+        "cancelledById": {
+          "type": "string",
+          "description": "UID of the party who cancelled the request, or null.",
+          "maxLength": 128
+        },
+        "cancelledByRole": {
+          "type": "string",
+          "description": "Role of the party who cancelled the request, or null.",
+          "enum": ["borrower", "lender"],
+          "minLength": 6,
+          "maxLength": 8
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was last updated."
+        }
+      },
+      "required": [
+        "description",
+        "itemId",
+        "itemTitle",
+        "itemPhotoUrl",
+        "status",
+        "visibility",
+        "requesterId",
+        "requesterName",
+        "requesterPhone",
+        "borrowerRatingAverage",
+        "borrowerRatingCount",
+        "acceptedById",
+        "acceptedByName",
+        "acceptedByPhone",
+        "borrowerFulfilled",
+        "borrowerFulfilledAt",
+        "lenderFulfilled",
+        "lenderFulfilledAt",
+        "completedAt",
+        "cancelledAt",
+        "cancelledById",
+        "cancelledByRole",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BorrowRequestLock": {
+      "title": "BorrowRequestLock",
+      "description": "Atomic duplicate-prevention lock keyed by itemId_borrowerId while a borrow request is Pending.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "Linked CampusRequest document ID.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "itemId": {
+          "type": "string",
+          "description": "ID of the lending campusItem.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "borrowerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the borrower.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "lenderId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the lender.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the lock was created."
+        }
+      },
+      "required": ["requestId", "itemId", "borrowerId", "lenderId", "createdAt"]
+    },
+    "ExchangeRating": {
+      "title": "ExchangeRating",
+      "description": "Public 1-5 star rating and optional comment submitted after a completed borrow or permanent purchase transaction.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "ID of the completed campusRequest or purchaseRequest document.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "exchangeSummary": {
+          "type": "string",
+          "description": "Short non-private summary of the completed exchange (item title or request description).",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "raterId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student who wrote the rating.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "raterName": {
+          "type": "string",
+          "description": "Display name of the rating author (no phone numbers).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "raterRole": {
+          "type": "string",
+          "description": "Role of the rating author in the fulfilled exchange.",
+          "enum": ["borrower", "lender"],
+          "minLength": 6,
+          "maxLength": 8
+        },
+        "rateeId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student being rated.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "rateeName": {
+          "type": "string",
+          "description": "Display name of the student being rated.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "score": {
+          "type": "integer",
+          "description": "Integer star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "description": "Optional short written comment about the completed exchange.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "isEdited": {
+          "type": "boolean",
+          "description": "True if the author edited the rating within the 24-hour edit window."
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Campus visibility scope used for scoped public rating queries.",
+          "enum": ["campus"],
+          "minLength": 6,
+          "maxLength": 6
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the rating was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the rating was last updated."
+        }
+      },
+      "required": [
+        "requestId",
+        "exchangeSummary",
+        "raterId",
+        "raterName",
+        "raterRole",
+        "rateeId",
+        "rateeName",
+        "score",
+        "comment",
+        "isEdited",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CampusPayment": {
+      "title": "CampusPayment",
+      "description": "Backend-verified payment record for purchasing a permanent sale item on CampusConnect.",
+      "type": "object",
+      "properties": {
+        "transactionRef": {
+          "type": "string",
+          "description": "Human-readable transaction reference generated by the backend.",
+          "minLength": 6,
+          "maxLength": 40
+        },
+        "itemId": {
+          "type": "string",
+          "description": "ID of the campusItem being purchased.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "itemTitle": {
+          "type": "string",
+          "description": "Title of the item being purchased.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "listingType": {
+          "type": "string",
+          "description": "Must be sell for payable permanent item transactions.",
+          "enum": ["sell"],
+          "minLength": 4,
+          "maxLength": 4
+        },
+        "amount": {
+          "type": "number",
+          "description": "Authoritative item selling price in INR."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency code.",
+          "enum": ["INR"],
+          "minLength": 3,
+          "maxLength": 3
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Built-in CampusConnect payment method selected by the buyer.",
+          "enum": ["Campus UPI", "Campus Direct Pay"],
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "payerAccountRef": {
+          "type": "string",
+          "description": "Masked payer UPI ID or campus reference label.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "description": "Payment verification status.",
+          "enum": ["Pending", "Successful", "Failed"],
+          "minLength": 6,
+          "maxLength": 20
+        },
+        "verifiedByBackend": {
+          "type": "boolean",
+          "description": "True only after the Express backend verifies the payment."
+        },
+        "verificationCode": {
+          "type": "string",
+          "description": "Backend-issued HMAC verification token/signature.",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "failureReason": {
+          "type": "string",
+          "description": "Error reason if payment status is Failed, or null.",
+          "maxLength": 200
+        },
+        "buyerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the buyer.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "buyerName": {
+          "type": "string",
+          "description": "Display name of the buyer.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sellerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the seller.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "sellerName": {
+          "type": "string",
+          "description": "Display name of the seller.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Restricted visibility scope limiting reads strictly to buyer and seller.",
+          "enum": ["private"],
+          "minLength": 7,
+          "maxLength": 7
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the payment was initiated."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the payment was last updated."
+        }
+      },
+      "required": [
+        "transactionRef",
+        "itemId",
+        "itemTitle",
+        "listingType",
+        "amount",
+        "currency",
+        "paymentMethod",
+        "payerAccountRef",
+        "status",
+        "verifiedByBackend",
+        "verificationCode",
+        "failureReason",
+        "buyerId",
+        "buyerName",
+        "sellerId",
+        "sellerName",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PurchaseRequest": {
+      "title": "PurchaseRequest",
+      "description": "Private permanent-item purchase request between one borrower and one lender with two-party payment confirmation and timestamped lifecycle audit trail.",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "description": "ID of the permanent-sale campusItem.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "itemTitle": {
+          "type": "string",
+          "description": "Product name of the permanent-sale item.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "itemPhotoUrl": {
+          "type": "string",
+          "description": "Optional thumbnail URL of the permanent-sale item, or null.",
+          "maxLength": 250000
+        },
+        "listedPrice": {
+          "type": "number",
+          "description": "Original listed price in INR."
+        },
+        "finalAmount": {
+          "type": "number",
+          "description": "Agreed final amount paid in INR (defaults to listedPrice and can reflect negotiation before confirmation)."
+        },
+        "borrowerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the borrower sending the purchase request.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "borrowerName": {
+          "type": "string",
+          "description": "Display name of the borrower.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "borrowerPhone": {
+          "type": "string",
+          "description": "Private phone number of the borrower visible only to the involved borrower and lender.",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "borrowerRatingAverage": {
+          "type": "number",
+          "description": "Borrower profile average star rating (0 to 5) at the time of request."
+        },
+        "borrowerRatingCount": {
+          "type": "integer",
+          "description": "Number of exchange ratings on the borrower profile at the time of request."
+        },
+        "lenderId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the permanent-item lender/seller.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "lenderName": {
+          "type": "string",
+          "description": "Display name of the lender/seller.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "lenderPhone": {
+          "type": "string",
+          "description": "Private phone number of the lender visible only to the involved borrower and lender.",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "status": {
+          "type": "string",
+          "description": "Purchase request status; transitions to Completed only after both parties confirm.",
+          "enum": ["Pending", "Completed", "Cancelled"],
+          "minLength": 7,
+          "maxLength": 20
+        },
+        "borrowerConfirmed": {
+          "type": "boolean",
+          "description": "True once the borrower confirms Payment made."
+        },
+        "borrowerConfirmedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the borrower confirmed Payment made, or null."
+        },
+        "lenderConfirmed": {
+          "type": "boolean",
+          "description": "True once the lender confirms Payment received."
+        },
+        "lenderConfirmedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the lender confirmed Payment received, or null."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when both confirmations completed the purchase, or null."
+        },
+        "cancelledAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when either party cancelled the pending request, or null."
+        },
+        "cancelledById": {
+          "type": "string",
+          "description": "UID of the party who cancelled the request, or null.",
+          "maxLength": 128
+        },
+        "cancelledByRole": {
+          "type": "string",
+          "description": "Role of the party who cancelled the request, or null.",
+          "enum": ["borrower", "lender"],
+          "minLength": 6,
+          "maxLength": 8
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Strictly private visibility restricting access to borrower and lender only.",
+          "enum": ["private"],
+          "minLength": 7,
+          "maxLength": 7
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the purchase request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the purchase request was last updated."
+        }
+      },
+      "required": [
+        "itemId",
+        "itemTitle",
+        "itemPhotoUrl",
+        "listedPrice",
+        "finalAmount",
+        "borrowerId",
+        "borrowerName",
+        "borrowerPhone",
+        "borrowerRatingAverage",
+        "borrowerRatingCount",
+        "lenderId",
+        "lenderName",
+        "lenderPhone",
+        "status",
+        "borrowerConfirmed",
+        "borrowerConfirmedAt",
+        "lenderConfirmed",
+        "lenderConfirmedAt",
+        "completedAt",
+        "cancelledAt",
+        "cancelledById",
+        "cancelledByRole",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PurchaseRequestLock": {
+      "title": "PurchaseRequestLock",
+      "description": "Atomic duplicate-prevention lock keyed by itemId_borrowerId while a purchase request is Pending.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "Linked PurchaseRequest document ID.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "itemId": {
+          "type": "string",
+          "description": "ID of the permanent-sale campusItem.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "borrowerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the borrower.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "lenderId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the lender.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the lock was created."
+        }
+      },
+      "required": ["requestId", "itemId", "borrowerId", "lenderId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private student profile storing name, branch, semester, and confirmed phone numbers."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": "PublicProfile",
+      "description": "Campus-visible student profile storing non-private name, branch, and semester without phone numbers or emails."
+    },
+    "/admins/{adminId}": {
+      "schema": "AdminUser",
+      "description": "Authorized CampusConnect administrators."
+    },
+    "/campusItems/{itemId}": {
+      "schema": "CampusItem",
+      "description": "Shared lending and permanent-sale items visible to all signed-in JDCOEM users across devices."
+    },
+    "/campusRequests/{requestId}": {
+      "schema": "CampusRequest",
+      "description": "Private lending/borrowing requests directed to the item lister and visible only to borrower, lender, and admins."
+    },
+    "/borrowRequestLocks/{lockId}": {
+      "schema": "BorrowRequestLock",
+      "description": "Atomic duplicate-prevention lock documents keyed by itemId_borrowerId for active pending borrow requests."
+    },
+    "/exchangeRatings/{ratingId}": {
+      "schema": "ExchangeRating",
+      "description": "Public exchange ratings visible to all signed-in JDCOEM users without private contact details."
+    },
+    "/payments/{paymentId}": {
+      "schema": "CampusPayment",
+      "description": "Legacy payment records visible only to the associated buyer and seller."
+    },
+    "/purchaseRequests/{requestId}": {
+      "schema": "PurchaseRequest",
+      "description": "Private permanent-item purchase requests visible only to the involved borrower, lender, and admins."
+    },
+    "/purchaseRequestLocks/{lockId}": {
+      "schema": "PurchaseRequestLock",
+      "description": "Atomic duplicate-prevention lock documents keyed by itemId_borrowerId for active pending purchase requests."
+    }
+  }
+}
